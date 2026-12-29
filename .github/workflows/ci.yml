@@ -53,10 +53,12 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --require-hashes -r requirements-dev.lock
       - name: Check every locked dependency against known vulnerabilities
+        # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940): Pillow ImageMath divide/modulo crash. DupeSweep never calls
+        # ImageMath, and Pillow has no fixed release yet. Remove this ignore once a fixed Pillow is locked.
         run: |
           for lock in requirements.lock requirements-build.lock requirements-dev.lock; do
             echo "== $lock"
-            python -m pip_audit --require-hashes --disable-pip -r "$lock"
+            python -m pip_audit --require-hashes --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r "$lock"
           done
 
   # Fails a pull request that would stop DupeSweep from installing on macOS 12 (Intel or Apple Silicon)
